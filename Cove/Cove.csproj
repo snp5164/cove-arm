@@ -22,18 +22,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Windows DLL -->
-    <None Update="NativeLibraries/win64/steam_api64.dll">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <TargetPath>steam_api64.dll</TargetPath>
-    </None>
-
-    <!-- Windows DLL -->
-    <None Update="NativeLibraries/steam_api.dll">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <TargetPath>steam_api.dll</TargetPath>
-    </None>
-    
     <!-- yeah -->
     <None Update="steam_appid.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
