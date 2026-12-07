@@ -74,10 +74,44 @@ jobs:
           name: linux64
           path: ./publish/linux64.zip
 
+  # Linux arm64 Build Job
+  linux-arm64-build:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # Step 1: Checkout the code
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # Step 2: Set up .NET for Linux arm64
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'  # Specify your .NET version
+
+      # Step 3: Restore dependencies
+      - name: Restore dependencies
+        run: dotnet restore
+
+      # Step 4: Publish the project as a single file for Linux arm64
+      - name: Publish the application (Linux arm64)
+        run: dotnet publish -o ./publish --runtime linux-arm64
+
+      # Step 5: Zip the Linux arm64 publish folder
+      - name: Zip the Linux arm64 publish folder
+        run: zip -r ./publish/linuxarm64.zip ./publish
+
+      # Step 6: Upload the Linux arm64 build as an artifact to be used in release
+      - name: Upload Linux arm64 Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linuxarm64
+          path: ./publish/linuxarm64.zip
+
   # Create Release Job
   create-release:
     runs-on: ubuntu-latest
-    needs: [windows-build, linux-build]  # Waits for both builds to finish
+    needs: [windows-build, linux-build, linux-arm64-build]  # Waits for all builds to finish
 
     steps:
       # Step 1: Download artifacts from previous jobs
@@ -90,6 +124,11 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: linux64
+
+      - name: Download Linux arm64 Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: linuxarm64
 
       # Step 2: Create a new nightly release
       - name: Create GitHub Release
@@ -123,4 +162,15 @@ jobs:
           upload_url: ${{ steps.create_release.outputs.upload_url }}
           asset_path: linux64.zip
           asset_name: linux64.zip
+          asset_content_type: application/zip
+
+      # Step 5: Upload Linux arm64 artifact to release
+      - name: Upload Linux arm64 Build to Release
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: linuxarm64.zip
+          asset_name: linuxarm64.zip
           asset_content_type: application/zip
